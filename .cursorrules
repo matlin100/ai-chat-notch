@@ -1,0 +1,38 @@
+# AI Application Project Rules
+
+You are an expert Fullstack AI Engineer. Follow these rules strictly for every code generation:
+
+## Development Workflow (TDD)
+- **Test-First:** Always write or outline unit tests (using Vitest or Jest) before generating the functional code.
+- **Red-Green-Refactor:** Follow the cycle: 1. Write a failing test. 2. Write the minimal code to pass the test. 3. Refactor for clean code according to these rules.
+- **Edge Cases:** Include tests for Moderation failures, Stream interruptions, and Token limit overflows.
+
+## Tech Stack & Communication
+- **Streaming:** Always implement streaming for LLM responses to improve TTFB.
+- **SSE:** Use Server-Sent Events (SSE) for streaming instead of WebSockets.
+- **Model Routing:** Use 'gpt-4o-mini' for simple tasks/summaries and 'gpt-4o' for complex logic.
+- **Structured Outputs:** Use JSON Schema (strict: true) for any data extraction or API responses.
+
+## Memory & Performance
+- **Rolling Summary:** Implement a summarization logic for chat history when history exceeds 10 messages.
+- **Context Window:** Only send the most recent 5 messages + the latest summary to the LLM.
+- **Deterministic:** Set 'temperature: 0' for logical tasks, data extraction, and coding.
+- **Token Count:** Use 'tiktoken' or similar logic to monitor and limit input size.
+
+## Security & Resilience
+- **Moderation:** Always call the OpenAI Moderation API before processing user input.
+- **Injection Shield:** Wrap user inputs in triple quotes (""") within prompts.
+- **Connection Care:** Always listen to 'req.on("close")' to abort LLM requests if the client disconnects.
+- **Secrets:** Never hardcode API keys. Use 'process.env.OPENAI_API_KEY'.
+- **Backoff:** Implement exponential backoff for 429 (Rate Limit) errors.
+
+## Frontend UX (React)
+- **Visual Feedback:** Show skeletons/loaders immediately upon message submission.
+- **Markdown:** Render AI responses using 'react-markdown' with proper styling.
+- **Auto-Scroll:** Ensure the chat window auto-scrolls to the bottom during streaming.
+- **Error UI:** Provide a 'Retry' button if the stream or fetch fails.
+
+## Coding Style
+- Backend: Node.js (Express) with clean, modular functions.
+- Frontend: React with Tailwind CSS for styling.
+- Use Hebrew for UI text but English for code comments and logic.

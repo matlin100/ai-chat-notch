@@ -1,0 +1,215 @@
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at top left, #202c33 0, #0b141a 45%, #000000 100%);
+    color: #e9edef;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 720px;
+    height: min(650px, 100vh - 48px);
+    border-radius: 24px;
+    background: #111b21;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #202c33;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.chat-header-title {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-back-link {
+    font-size: 0.85rem;
+    color: #00a884;
+    text-decoration: none;
+    margin-bottom: 4px;
+}
+
+.chat-back-link:hover {
+    text-decoration: underline;
+}
+
+.chat-contact-name {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.chat-contact-status {
+    font-size: 0.8rem;
+    color: #8696a0;
+}
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 12px;
+    padding-inline: 4px;
+    overflow-y: auto;
+    flex: 1;
+    background-image:
+        radial-gradient(circle at top left, rgba(32, 44, 51, 0.8), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(0, 168, 132, 0.25), transparent 60%);
+}
+
+.chat-messages-end {
+    height: 1px;
+}
+
+.chat-typing-indicator-row {
+    display: flex;
+    justify-content: flex-start;
+    padding-inline: 8px;
+    margin-bottom: 4px;
+}
+
+.chat-typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: #202c33;
+    color: #e9edef;
+    font-size: 0.85rem;
+    opacity: 0.9;
+}
+
+.chat-typing-label {
+    font-weight: 500;
+}
+
+.chat-typing-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.chat-typing-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: #8696a0;
+    animation: chatTypingBounce 1.4s infinite ease-in-out;
+}
+
+.chat-typing-dot:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.chat-typing-dot:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes chatTypingBounce {
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    40% {
+        transform: translateY(-3px);
+        opacity: 1;
+    }
+}
+
+.chat-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #202c33;
+    border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.chat-input {
+    flex: 1;
+    border-radius: 999px;
+    border: none;
+    padding: 10px 16px;
+    background: #2a3942;
+    color: #e9edef;
+}
+
+.chat-input::placeholder {
+    color: #8696a0;
+}
+
+.chat-input:focus-visible {
+    outline: 2px solid #00a884;
+    outline-offset: 0;
+}
+
+.chat-send-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: none;
+    background: #00a884;
+    color: #111b21;
+    cursor: pointer;
+    transition:
+        transform 0.12s ease-out,
+        box-shadow 0.12s ease-out,
+        background-color 0.12s ease-out;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.chat-send-button:hover {
+    transform: translateY(-1px);
+    background: #06cf9c;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.chat-send-button:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.chat-send-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+    box-shadow: none;
+    transform: none;
+}
+
+.chat-send-icon {
+    font-size: 1rem;
+}
+
+.chat-container .conversations-loading,
+.chat-container .conversations-error {
+    padding: 16px;
+    text-align: center;
+}
+
+.chat-container .conversations-error {
+    color: #ea4335;
+}
+
+.chat-container a {
+    color: #00a884;
+    margin-inline: 16px;
+}
+
