@@ -23,13 +23,8 @@ router.post('/chat', async (req, res) => {
   res.write(': connected\n\n');
   if (typeof (res as any).flush === 'function') (res as any).flush();
 
-  const abortController = new AbortController();
-  const { signal } = abortController;
-
-  req.on('close', () => {
-    console.log('[chat] client closed connection');
-    abortController.abort();
-  });
+  // Abort only the stream, not moderation (avoids abort during slow moderation when client may appear to close)
+  const streamAbortController = new AbortController();
 
   // Keep connection alive during slow moderation/stream (some clients/proxies close on idle)
   const heartbeatInterval = 1500;
@@ -60,7 +55,7 @@ router.post('/chat', async (req, res) => {
 
   try {
     console.log('[chat] calling moderateInput...');
-    const isSafe = await moderateInput(message, signal);
+    const isSafe = await moderateInput(message); // no abort during moderation
     console.log('[chat] moderateInput done, isSafe:', isSafe);
     if (!isSafe) {
       clearHeartbeat();
@@ -69,6 +64,17 @@ router.post('/chat', async (req, res) => {
       res.end();
       return;
     }
+
+    if (res.writableEnded) {
+      console.log('[chat] client already gone after moderation, skipping stream');
+      clearHeartbeat();
+      return;
+    }
+
+    req.once('close', () => {
+      console.log('[chat] client closed connection');
+      streamAbortController.abort();
+    });
 
     const systemPrompt: ChatMessage = {
       role: 'system',
@@ -88,7 +94,7 @@ router.post('/chat', async (req, res) => {
       fullText += chunk;
       res.write(`data:${JSON.stringify(chunk)}\n\n`);
       flush();
-    }, signal);
+    }, streamAbortController.signal);
 
     clearHeartbeat();
     const emoji = getNextEmoji();
