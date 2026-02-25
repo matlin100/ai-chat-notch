@@ -131,6 +131,41 @@
     }
 }
 
+.chat-retry-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(180, 60, 60, 0.15);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.chat-retry-message {
+    color: #e9edef;
+    font-size: 0.9rem;
+}
+
+.chat-retry-button {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #00a884;
+    color: #111b21;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.chat-retry-button:hover:not(:disabled) {
+    background: #06cf9c;
+}
+
+.chat-retry-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .chat-input-bar {
     display: flex;
     align-items: center;

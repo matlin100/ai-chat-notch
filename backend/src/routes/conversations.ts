@@ -52,21 +52,38 @@ router.post('/:id/chat', async (req, res) => {
     res.flushHeaders();
   }
 
-  const abortController = new AbortController();
-  const { signal } = abortController;
+  res.write(': connected\n\n');
+  if (typeof (res as any).flush === 'function') (res as any).flush();
 
-  req.on('close', () => {
-    abortController.abort();
-  });
+  const streamAbortController = new AbortController();
+
+  const sendHeartbeat = () => {
+    if (res.writableEnded) return;
+    try {
+      res.write(': \n\n');
+      if (typeof (res as any).flush === 'function') (res as any).flush();
+    } catch (_) {}
+  };
+  sendHeartbeat();
+  const heartbeat = setInterval(sendHeartbeat, 1500);
+  const clearHeartbeat = () => clearInterval(heartbeat);
 
   try {
-    const isSafe = await moderateInput(message, signal);
+    const isSafe = await moderateInput(message);
     if (!isSafe) {
+      clearHeartbeat();
       res.write(`data:${JSON.stringify('מצטער, אינני יכול לענות על ההודעה הזאת.')}\n\n`);
       res.write(`event:done\ndata:${JSON.stringify('מצטער, אינני יכול לענות על ההודעה הזאת.')}\n\n`);
       res.end();
       return;
     }
+
+    if (res.writableEnded) {
+      clearHeartbeat();
+      return;
+    }
+
+    req.once('close', () => streamAbortController.abort());
 
     const systemPrompt: ChatMessage = {
       role: 'system',
@@ -91,8 +108,9 @@ router.post('/:id/chat', async (req, res) => {
     await streamChatCompletion(messages, (chunk) => {
       fullText += chunk;
       res.write(`data:${JSON.stringify(chunk)}\n\n`);
-    }, signal);
+    }, streamAbortController.signal);
 
+    clearHeartbeat();
     const emoji = getNextEmoji();
     const signed = `${fullText} ${emoji}`;
     res.write(`data:${JSON.stringify(` ${emoji}`)}\n\n`);
@@ -101,9 +119,9 @@ router.post('/:id/chat', async (req, res) => {
     appendMessages(id, message, signed);
     res.end();
   } catch (err: any) {
+    clearHeartbeat();
     const isAbort = err?.name === 'AbortError' || String(err?.message || '').toLowerCase().includes('aborted');
     if (isAbort) {
-      // Client disconnected; do not log as error or write to closed response
       if (!res.writableEnded) res.end();
       return;
     }

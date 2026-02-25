@@ -37,6 +37,7 @@ export function ChatPage() {
     const [chatMessages, setChatMessages] = useState<IChatMessage[]>([]);
     const [inputValue, setInputValue] = useState("");
     const [isStreaming, setIsStreaming] = useState(false);
+    const [streamError, setStreamError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -71,25 +72,25 @@ export function ChatPage() {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }, [chatMessages]);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const value = inputValue.trim();
-        if (!id || !value || isStreaming) return;
+    const sendMessage = async (value: string) => {
+        if (!id || !value.trim() || isStreaming) return;
+        const trimmed = value.trim();
 
-        setInputValue("");
+        setStreamError(null);
         let assistantId = "";
         setChatMessages((current) => {
             const userId = `u-${Date.now()}`;
             assistantId = `a-${Date.now()}`;
-            const userMessage = createMessage({ id: userId, role: "user", content: value });
+            const userMessage = createMessage({ id: userId, role: "user", content: trimmed });
             const assistantMessage = createMessage({ id: assistantId, role: "agent", content: "" });
             return current.concat(userMessage, assistantMessage);
         });
         setIsStreaming(true);
 
         try {
-            await streamChatForConversation(id, value, {
+            await streamChatForConversation(id, trimmed, {
                 onChunk: (chunk) => {
+                    setStreamError(null);
                     setChatMessages((current) =>
                         current.map((msg) =>
                             msg.id === assistantId && msg.role === "agent"
@@ -106,11 +107,13 @@ export function ChatPage() {
                                 : msg,
                         ),
                     );
+                    setStreamError(message);
                     setIsStreaming(false);
                 },
                 onDone: (final) => {
                     const text = typeof final === "string" ? final : "";
                     const fallback = !text.trim() ? "לא התקבלה תשובה. ייתכן שהחיבור נותק." : text;
+                    if (!text.trim()) setStreamError("לא התקבלה תשובה. ייתכן שהחיבור נותק.");
                     setChatMessages((current) =>
                         current.map((msg) =>
                             msg.id === assistantId && msg.role === "agent"
@@ -134,8 +137,26 @@ export function ChatPage() {
                     msg.id === assistantId && msg.role === "agent" ? { ...msg, content: message } : msg,
                 ),
             );
+            setStreamError(message);
             setIsStreaming(false);
         }
+    };
+
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const value = inputValue.trim();
+        if (!value) return;
+        setInputValue("");
+        sendMessage(value);
+    };
+
+    const handleRetry = () => {
+        if (!id || isStreaming || !streamError) return;
+        const lastUser = [...chatMessages].reverse().find((m) => m.role === "user");
+        if (!lastUser?.content.trim()) return;
+        setChatMessages((current) => current.slice(0, -2));
+        setStreamError(null);
+        sendMessage(lastUser.content.trim());
     };
 
     if (!id) {
@@ -189,20 +210,39 @@ export function ChatPage() {
                     {chatMessages.map((msg) => (
                         <ChatMessage {...msg} key={msg.id} />
                     ))}
-                    {isStreaming && (
-                        <div className="chat-typing-indicator-row" aria-label="הסוכן מקליד">
-                            <div className="chat-typing-indicator">
-                                <span className="chat-typing-label">הסוכן מקליד</span>
-                                <span className="chat-typing-dots" aria-hidden="true">
-                                    <span className="chat-typing-dot" />
-                                    <span className="chat-typing-dot" />
-                                    <span className="chat-typing-dot" />
-                                </span>
+                    {isStreaming && (() => {
+                        const last = chatMessages[chatMessages.length - 1];
+                        const waitingForFirstChunk = last?.role === "agent" && !(last?.content?.trim());
+                        return waitingForFirstChunk ? (
+                            <div className="chat-typing-indicator-row" aria-label="הסוכן מקליד">
+                                <div className="chat-typing-indicator">
+                                    <span className="chat-typing-label">הסוכן מקליד</span>
+                                    <span className="chat-typing-dots" aria-hidden="true">
+                                        <span className="chat-typing-dot" />
+                                        <span className="chat-typing-dot" />
+                                        <span className="chat-typing-dot" />
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                    )}
+                        ) : null;
+                    })()}
                     <div ref={messagesEndRef} className="chat-messages-end" />
                 </section>
+
+                {streamError && (
+                    <div className="chat-retry-bar" role="alert">
+                        <span className="chat-retry-message">{streamError}</span>
+                        <button
+                            type="button"
+                            className="chat-retry-button"
+                            onClick={handleRetry}
+                            disabled={isStreaming}
+                            aria-label="נסה שוב"
+                        >
+                            נסה שוב
+                        </button>
+                    </div>
+                )}
 
                 <form className="chat-input-bar" onSubmit={handleSubmit}>
                     <input
