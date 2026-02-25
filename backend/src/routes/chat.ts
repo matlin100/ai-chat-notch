@@ -32,13 +32,16 @@ router.post('/chat', async (req, res) => {
   });
 
   // Keep connection alive during slow moderation/stream (some clients/proxies close on idle)
-  const heartbeat = setInterval(() => {
+  const heartbeatInterval = 1500;
+  const sendHeartbeat = () => {
     if (res.writableEnded) return;
     try {
       res.write(': \n\n');
       if (typeof (res as any).flush === 'function') (res as any).flush();
     } catch (_) {}
-  }, 1500);
+  };
+  sendHeartbeat(); // first keepalive immediately so we don't appear idle during moderation
+  const heartbeat = setInterval(sendHeartbeat, heartbeatInterval);
 
   const clearHeartbeat = () => {
     clearInterval(heartbeat);
