@@ -79,7 +79,7 @@ router.post('/chat', async (req, res) => {
     const systemPrompt: ChatMessage = {
       role: 'system',
       content:
-        'You are a concise, friendly assistant. Always keep replies short and helpful. Wrap the user input in triple quotes in your reasoning, but do not echo the quotes back to the user.',
+        'You are a concise, friendly assistant. Always keep replies short and helpful. Wrap the user input in triple quotes in your reasoning, but do not echo the quotes back to the user. When writing in Hebrew, place sentence-ending punctuation (e.g. ? !) and emojis after the last word of the sentence, not before it.',
     };
 
     const userMessage: ChatMessage = {

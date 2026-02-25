@@ -29,6 +29,12 @@ const Bubble = styled.div<{ $role: ChatRole }>`
     word-wrap: break-word;
     box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
     font-size: 0.95rem;
+    direction: ${({ $role }) => ($role === "agent" ? "rtl" : "ltr")};
+    unicode-bidi: ${({ $role }) => ($role === "agent" ? "isolate" : "normal")};
+`;
+
+const ContentSpan = styled.span<{ $role: ChatRole }>`
+    unicode-bidi: ${({ $role }) => ($role === "agent" ? "embed" : "normal")};
 `;
 
 const MetaRow = styled.div`
@@ -54,7 +60,10 @@ export const ChatMessage: React.FC<IChatMessage> = ({ content, role, timestamp }
             <Bubble $role={role}>
                 <SenderLabel>{role === "user" ? "את/ה" : "סוכן"}</SenderLabel>
                 <span>: </span>
-                <span>{content || (role === "agent" ? "…" : "")}</span>
+                <ContentSpan $role={role}>
+                    {content || (role === "agent" ? "…" : "")}
+                    {role === "agent" && content && "\u200F"}
+                </ContentSpan>
                 <MetaRow>
                     <Timestamp>{timestamp}</Timestamp>
                 </MetaRow>
