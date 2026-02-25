@@ -207,9 +207,14 @@ export function ChatPage() {
                 </header>
 
                 <section className="chat-messages" aria-live="polite">
-                    {chatMessages.map((msg) => (
-                        <ChatMessage {...msg} key={msg.id} />
-                    ))}
+                    {(() => {
+                        const last = chatMessages[chatMessages.length - 1];
+                        const hideEmptyAgentBubble =
+                            isStreaming && last?.role === "agent" && !(last?.content?.trim());
+                        return chatMessages
+                            .filter((msg) => !(hideEmptyAgentBubble && msg.id === last?.id))
+                            .map((msg) => <ChatMessage {...msg} key={msg.id} />);
+                    })()}
                     {isStreaming && (() => {
                         const last = chatMessages[chatMessages.length - 1];
                         const waitingForFirstChunk = last?.role === "agent" && !(last?.content?.trim());
