@@ -17,7 +17,7 @@ if (!process.env['PORT'] && fs.existsSync(localEnvPath)) {
 }
 
 const configSchema = z.object({
-    PORT: z.number({ coerce: true }),
+    PORT: z.coerce.number().default(3000),
 });
 
 export const config = configSchema.parse(portSource);
