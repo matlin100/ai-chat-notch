@@ -1,6 +1,6 @@
 import express from 'express';
 import { getNextEmoji } from '../emoji';
-import { moderateInput, streamChatCompletion, ChatMessage } from '../openaiClient';
+import { moderateInput, streamChatCompletion, ChatMessage, logSentiment } from '../openaiClient';
 
 const router = express.Router();
 
@@ -71,6 +71,8 @@ router.post('/chat', async (req, res) => {
       return;
     }
 
+    // Part B: extract and log user sentiment in parallel (does not block the stream)
+    logSentiment(message)
     req.once('close', () => {
       console.log('[chat] client closed connection');
       streamAbortController.abort();

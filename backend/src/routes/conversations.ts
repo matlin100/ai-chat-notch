@@ -1,6 +1,6 @@
 import express from 'express';
 import { getNextEmoji } from '../emoji';
-import { moderateInput, streamChatCompletion, ChatMessage } from '../openaiClient';
+import { moderateInput, streamChatCompletion, ChatMessage, logSentiment } from '../openaiClient';
 import {
   createConversation,
   getConversation,
@@ -82,6 +82,9 @@ router.post('/:id/chat', async (req, res) => {
       clearHeartbeat();
       return;
     }
+
+    // Part B: extract and log user sentiment in parallel
+    logSentiment(message)
 
     req.once('close', () => streamAbortController.abort());
 
